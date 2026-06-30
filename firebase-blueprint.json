@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "user": {
+      "title": "User Profile",
+      "description": "Secure profile information for users synchronized offline-first",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["id", "email", "name"]
+    },
+    "subTask": {
+      "title": "SubTask",
+      "description": "A sub-task milestone in a high-velocity project timeline",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "durationMinutes": { "type": "number" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["upcoming", "in_progress", "completed"] },
+        "order": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "aiDeliverableHint": { "type": "string" }
+      },
+      "required": ["id", "title", "durationMinutes", "status", "order"]
+    },
+    "priorityAnalysis": {
+      "title": "Priority Analysis",
+      "description": "AI-generated priority assessment metadata",
+      "type": "object",
+      "properties": {
+        "priorityScore": { "type": "number" },
+        "urgency": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "reasoning": { "type": "string" },
+        "recommendedAction": { "type": "string" },
+        "analyzedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["priorityScore", "urgency", "reasoning", "recommendedAction", "analyzedAt"]
+    },
+    "deadline": {
+      "title": "Deadline Task",
+      "description": "A core project task with structured action-plan sub-tasks",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "dueAt": { "type": "string", "format": "date-time" },
+        "category": { "type": "string" },
+        "urgencyLevel": { "type": "string", "enum": ["low", "medium", "high", "panic"] },
+        "subTasks": {
+          "type": "array",
+          "items": { "$ref": "#/entities/subTask" }
+        },
+        "currentSubTaskId": { "type": "string" },
+        "isCompleted": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "panicModeActive": { "type": "boolean" },
+        "panicSprintId": { "type": "string" },
+        "isArchived": { "type": "boolean" },
+        "estimatedTimeHours": { "type": "number" },
+        "notes": { "type": "string" },
+        "priorityAnalysis": { "$ref": "#/entities/priorityAnalysis" }
+      },
+      "required": ["id", "userId", "title", "dueAt", "category", "urgencyLevel", "isCompleted", "panicModeActive", "createdAt", "updatedAt"]
+    },
+    "panicSprint": {
+      "title": "Panic Sprint Rescue Session",
+      "description": "An intense, down-to-the-wire sub-task rescue track",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "deadlineId": { "type": "string" },
+        "sprintGoal": { "type": "string" },
+        "originalTimelineMinutes": { "type": "number" },
+        "remainingMinutes": { "type": "number" },
+        "strategyName": { "type": "string" },
+        "tacticalDirectives": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "activeSubTaskId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "deadlineId", "sprintGoal", "originalTimelineMinutes", "remainingMinutes", "strategyName", "tacticalDirectives", "createdAt"]
+    },
+    "timeBlock": {
+      "title": "Time Block",
+      "description": "A scheduled block of time for a specific daily activity",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["work", "meeting", "college", "study", "gym", "free", "other"] },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "durationMinutes": { "type": "number" },
+        "description": { "type": "string" },
+        "isCompleted": { "type": "boolean" }
+      },
+      "required": ["id", "title", "category", "startTime", "endTime", "durationMinutes"]
+    },
+    "dailySchedule": {
+      "title": "Daily Schedule",
+      "description": "High-fidelity daily focus time allocations and blockers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "workingHours": {
+          "type": "object",
+          "properties": {
+            "start": { "type": "string" },
+            "end": { "type": "string" }
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "properties": {
+            "meetings": { "type": "string" },
+            "college": { "type": "string" },
+            "study": { "type": "string" },
+            "gym": { "type": "string" },
+            "freeTime": { "type": "string" }
+          }
+        },
+        "timeBlocks": {
+          "type": "array",
+          "items": { "$ref": "#/entities/timeBlock" }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "date", "workingHours", "inputs", "timeBlocks", "createdAt", "updatedAt"]
+    },
+    "coachSession": {
+      "title": "AI Coach Performance Session",
+      "description": "AI Coach session analyzing productivity, completion rate, and adaptive advice",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "dateString": { "type": "string", "format": "date" },
+        "dailyMotivation": { "type": "string" },
+        "missedTaskAnalysis": { "type": "object" },
+        "smartSuggestions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "focusRecommendations": { "type": "object" },
+        "productivityInsights": { "type": "object" },
+        "adaptivePlanning": { "type": "object" }
+      },
+      "required": ["id", "userId", "createdAt", "dateString", "dailyMotivation", "missedTaskAnalysis", "smartSuggestions", "focusRecommendations", "productivityInsights", "adaptivePlanning"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "Collection of secure user profiles"
+    },
+    "/deadlines/{deadlineId}": {
+      "schema": "deadline",
+      "description": "Collection of user deadlines and core project tasks"
+    },
+    "/panicSprints/{panicSprintId}": {
+      "schema": "panicSprint",
+      "description": "Collection of emergency down-to-the-wire sub-task rescue track sessions"
+    },
+    "/schedules/{scheduleId}": {
+      "schema": "dailySchedule",
+      "description": "Collection of dynamic daily time blocker schedules"
+    },
+    "/coachingSessions/{coachingSessionId}": {
+      "schema": "coachSession",
+      "description": "Collection of historical AI Coach evaluation sessions"
+    }
+  }
+}

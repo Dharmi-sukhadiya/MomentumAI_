@@ -1,0 +1,6 @@
+{
+  "name": "Momentum AI",
+  "description": "An AI-powered productivity companion that helps users complete work before deadlines instead of only reminding them.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

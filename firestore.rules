@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- USERS COLLECTION ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId)
+                    && request.resource.data.id == userId
+                    && request.resource.data.email is string
+                    && request.resource.data.name is string;
+      allow update: if isOwner(userId) && isValidId(userId)
+                    && request.resource.data.id == resource.data.id
+                    && request.resource.data.email == resource.data.email
+                    && request.resource.data.name is string;
+      allow delete: if isOwner(userId);
+    }
+
+    // --- DEADLINES COLLECTION ---
+    match /deadlines/{deadlineId} {
+      // Schema validation helper
+      function isValidDeadline(data) {
+        return data.userId == request.auth.uid
+            && data.title is string && data.title.size() <= 200
+            && data.dueAt is string
+            && data.category is string
+            && data.isCompleted is bool
+            && data.panicModeActive is bool;
+      }
+
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && isValidId(deadlineId) 
+                    && isValidDeadline(request.resource.data)
+                    && request.resource.data.id == deadlineId;
+                    
+      allow update: if isSignedIn() && isValidId(deadlineId)
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid
+                    && isValidDeadline(request.resource.data)
+                    && request.resource.data.id == resource.data.id;
+                    
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // --- PANIC SPRINTS COLLECTION ---
+    match /panicSprints/{panicSprintId} {
+      function getDeadline(deadlineId) {
+        return get(/databases/$(database)/documents/deadlines/$(deadlineId)).data;
+      }
+
+      allow get: if isSignedIn() && getDeadline(resource.data.deadlineId).userId == request.auth.uid;
+      allow list: if isSignedIn() && getDeadline(resource.data.deadlineId).userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && isValidId(panicSprintId)
+                    && getDeadline(request.resource.data.deadlineId).userId == request.auth.uid
+                    && request.resource.data.id == panicSprintId;
+                    
+      allow update: if isSignedIn() && isValidId(panicSprintId)
+                    && getDeadline(resource.data.deadlineId).userId == request.auth.uid
+                    && getDeadline(request.resource.data.deadlineId).userId == request.auth.uid
+                    && request.resource.data.id == resource.data.id;
+                    
+      allow delete: if isSignedIn() && getDeadline(resource.data.deadlineId).userId == request.auth.uid;
+    }
+
+    // --- DAILY SCHEDULES COLLECTION ---
+    match /schedules/{scheduleId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && isValidId(scheduleId)
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.id == scheduleId;
+                    
+      allow update: if isSignedIn() && isValidId(scheduleId)
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.id == resource.data.id;
+                    
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // --- COACHING SESSIONS COLLECTION ---
+    match /coachingSessions/{coachingSessionId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && isValidId(coachingSessionId)
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.id == coachingSessionId;
+                    
+      allow update: if isSignedIn() && isValidId(coachingSessionId)
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.id == resource.data.id;
+                    
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
